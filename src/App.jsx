@@ -1136,23 +1136,11 @@ export default function App() {
               </form>
 
               {!searchQuery.trim() ? (
-                <>
-                  <h2 className="shelf-title" style={{ marginBottom: 16 }}>
-                    Browse all
-                  </h2>
-                  <div className="browse-grid">
-                    {BROWSE_CATEGORIES.map((cat) => (
-                      <button
-                        key={cat.id}
-                        className="browse-tile"
-                        style={{ background: cat.color }}
-                        onClick={() => setSearchQuery(cat.query)}
-                      >
-                        <div className="browse-tile-title">{cat.title}</div>
-                      </button>
-                    ))}
-                  </div>
-                </>
+                <div className="empty-state" style={{ padding: '72px 24px' }}>
+                  <SearchIcon size={44} color="#a855f7" />
+                  <h3>Search any song on YouTube</h3>
+                  <p>Type a song name, artist, or paste a YouTube link above to start playing.</p>
+                </div>
               ) : (
                 <>
                   {ytSearching && (
