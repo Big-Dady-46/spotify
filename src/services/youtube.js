@@ -156,8 +156,32 @@ export async function fetchVideoOEmbed(videoId) {
   };
 }
 
-// In-memory search cache to avoid repeat network requests (low-data mode!)
-const searchCache = new Map();
+// Persistent device search cache (localStorage, max 25 queries) — saves data & loads instantly even after browser restart!
+const SEARCH_CACHE_KEY = 'hanzie_search_cache_v1';
+const MAX_CACHED_QUERIES = 25;
+
+function loadSearchCache() {
+  try {
+    const raw = localStorage.getItem(SEARCH_CACHE_KEY);
+    if (!raw) return new Map();
+    const obj = JSON.parse(raw);
+    return new Map(Object.entries(obj));
+  } catch {
+    return new Map();
+  }
+}
+
+function saveSearchCache(map) {
+  try {
+    // Keep only the most recent MAX_CACHED_QUERIES entries
+    const entries = Array.from(map.entries()).slice(-MAX_CACHED_QUERIES);
+    localStorage.setItem(SEARCH_CACHE_KEY, JSON.stringify(Object.fromEntries(entries)));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+const searchCache = loadSearchCache();
 
 // Zero-key live YouTube search (uses local Vite or Vercel /api/yt-search endpoint — NO API key needed!)
 export async function searchYouTubeZeroKey(query) {
@@ -181,6 +205,7 @@ export async function searchYouTubeZeroKey(query) {
     };
   });
   searchCache.set(key, tracks);
+  saveSearchCache(searchCache);
   return tracks;
 }
 
