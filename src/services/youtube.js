@@ -110,26 +110,18 @@ export function decodeHtml(str) {
 
 export function cleanYouTubeTitle(rawTitle, channelTitle) {
   let title = decodeHtml(rawTitle || 'Untitled Track');
-  let artist = decodeHtml(channelTitle || 'YouTube').replace(/\s*-\s*Topic$/i, '').replace(/VEVO$/i, '').trim();
-
-  // Common pattern: "Artist - Song Title (Official Video)"
-  const stripped = title
-    .replace(/\s*[\(\[](official\s*(music\s*)?(video|audio|lyric\s*video|lyrics|hd|4k|visualizer|mv)|lyrics?|hd|4k|full\s*song|full\s*video|audio)[\)\]]/gi, '')
+  const artist = decodeHtml(channelTitle || 'YouTube')
+    .replace(/\s*-\s*Topic$/i, '')
+    .replace(/VEVO$/i, '')
     .trim();
 
-  const sepIdx = stripped.indexOf(' - ');
-  if (sepIdx > 0 && sepIdx < 45) {
-    const maybeArtist = stripped.slice(0, sepIdx).trim();
-    const maybeTitle = stripped.slice(sepIdx + 3).trim();
-    if (maybeArtist && maybeTitle) {
-      artist = maybeArtist;
-      title = maybeTitle;
-    }
-  } else {
-    title = stripped || title;
-  }
+  // Remove noisy bracket tags while preserving the real song title & order
+  const cleaned = title
+    .replace(/\s*[\(\[](official\s*(music\s*)?(video|audio|lyric\s*video|lyrics|hd|4k|visualizer|mv)|lyrics?|hd|4k|full\s*song|full\s*video|full\s*audio|audio)[\)\]]/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
 
-  return { title, artist };
+  return { title: cleaned || title, artist: artist || 'YouTube' };
 }
 
 // Fetch video metadata without API key using YouTube oEmbed
@@ -157,7 +149,7 @@ export async function fetchVideoOEmbed(videoId) {
 }
 
 // Persistent device search cache (localStorage, max 25 queries) — saves data & loads instantly even after browser restart!
-const SEARCH_CACHE_KEY = 'hanzie_search_cache_v1';
+const SEARCH_CACHE_KEY = 'hanzie_search_cache_v2';
 const MAX_CACHED_QUERIES = 25;
 
 function loadSearchCache() {
