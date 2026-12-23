@@ -3,31 +3,23 @@ import SpotifyLogo from './SpotifyLogo.jsx';
 
 export default function LoginScreen({ onLogin }) {
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
   const [error, setError] = useState('');
 
   const handleSubmit = (e) => {
     e.preventDefault();
     const cleanName = name.trim();
-    const cleanEmail = email.trim().toLowerCase();
-
     if (!cleanName) {
       setError('Please enter your name.');
       return;
     }
-    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      setError('Please enter a valid Gmail address.');
-      return;
-    }
-
     setError('');
-    onLogin({ name: cleanName, email: cleanEmail });
+    onLogin({ name: cleanName });
   };
 
   return (
     <div
       style={{
-        minHeight: '100vh',
+        minHeight: '100dvh',
         width: '100%',
         background: 'radial-gradient(circle at top, #281542 0%, #09090d 62%)',
         display: 'flex',
@@ -40,10 +32,10 @@ export default function LoginScreen({ onLogin }) {
         onSubmit={handleSubmit}
         style={{
           width: '100%',
-          maxWidth: 420,
+          maxWidth: 400,
           background: '#111118',
           borderRadius: 16,
-          padding: '44px 36px',
+          padding: '44px 34px',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -64,7 +56,7 @@ export default function LoginScreen({ onLogin }) {
             marginBottom: 4,
           }}
         >
-          Log in to Hanzie
+          Welcome to Hanzie
         </h1>
 
         <div className="modal-field" style={{ width: '100%' }}>
@@ -86,24 +78,6 @@ export default function LoginScreen({ onLogin }) {
           />
         </div>
 
-        <div className="modal-field" style={{ width: '100%' }}>
-          <label className="modal-label" htmlFor="login-email">
-            Gmail Address
-          </label>
-          <input
-            id="login-email"
-            className="modal-input"
-            type="email"
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if (error) setError('');
-            }}
-            placeholder="you@gmail.com"
-            required
-          />
-        </div>
-
         {error && (
           <div className="modal-alert error" style={{ width: '100%' }}>
             {error}
@@ -117,10 +91,10 @@ export default function LoginScreen({ onLogin }) {
             width: '100%',
             height: 46,
             fontSize: 15,
-            marginTop: 6,
+            marginTop: 4,
           }}
         >
-          Log in
+          Continue
         </button>
 
         <div

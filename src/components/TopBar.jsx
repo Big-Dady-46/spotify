@@ -176,9 +176,6 @@ function TopBar({
                 <div style={{ fontWeight: 700, fontSize: 14, color: '#fff' }}>
                   {user.name}
                 </div>
-                <div style={{ fontSize: 12, color: '#b3b3b3', marginTop: 2 }}>
-                  {user.email}
-                </div>
               </div>
             )}
             <button

@@ -257,10 +257,14 @@ export default function App() {
             ytReadyRef.current = true;
             ev.target.unMute?.();
             ev.target.setVolume(Math.round(volume * 100));
+            // Low-data audio mode: request smallest video quality when video popup is hidden
+            if (!showVideoPopup) {
+              ev.target.setPlaybackQuality?.('small');
+            }
             if (pendingVideoRef.current) {
               const vid = pendingVideoRef.current;
               pendingVideoRef.current = null;
-              ev.target.loadVideoById(vid);
+              ev.target.loadVideoById({ videoId: vid, suggestedQuality: showVideoPopup ? 'default' : 'small' });
               setIsPlaying(true);
             }
           },
@@ -268,6 +272,9 @@ export default function App() {
             const state = ev.data;
             if (state === YT.PlayerState.PLAYING) {
               setIsPlaying(true);
+              if (!showVideoPopup) {
+                ev.target.setPlaybackQuality?.('small');
+              }
               const d = ev.target.getDuration?.();
               if (d > 0) setDuration(Math.floor(d));
             } else if (state === YT.PlayerState.PAUSED) {
@@ -355,7 +362,10 @@ export default function App() {
       const p = ytPlayerRef.current;
       if (p && ytReadyRef.current) {
         if (!isMuted) p.unMute?.();
-        p.loadVideoById(track.videoId);
+        p.loadVideoById({
+          videoId: track.videoId,
+          suggestedQuality: showVideoPopup ? 'default' : 'small',
+        });
         setIsPlaying(true);
       } else {
         pendingVideoRef.current = track.videoId;
@@ -632,7 +642,7 @@ export default function App() {
       setYtSearchError('');
       try {
         const items = apiKey
-          ? await searchYouTubeApi(q, apiKey, 16)
+          ? await searchYouTubeApi(q, apiKey, 12)
           : await searchYouTubeZeroKey(q);
         setYtResults(items);
       } catch (err) {
@@ -640,7 +650,7 @@ export default function App() {
       } finally {
         setYtSearching(false);
       }
-    }, 350);
+    }, 650);
 
     return () => clearTimeout(handle);
   }, [searchQuery, apiKey]);

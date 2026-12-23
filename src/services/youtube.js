@@ -76,7 +76,7 @@ export function parseYouTubeUrl(input) {
   return null;
 }
 
-export function getThumbnail(videoId, quality = 'mqdefault') {
+export function getThumbnail(videoId, quality = 'default') {
   return `https://i.ytimg.com/vi/${videoId}/${quality}.jpg`;
 }
 
@@ -156,21 +156,32 @@ export async function fetchVideoOEmbed(videoId) {
   };
 }
 
-// Zero-key live YouTube search (uses local Vite /api/yt-search endpoint — NO API key needed!)
+// In-memory search cache to avoid repeat network requests (low-data mode!)
+const searchCache = new Map();
+
+// Zero-key live YouTube search (uses local Vite or Vercel /api/yt-search endpoint — NO API key needed!)
 export async function searchYouTubeZeroKey(query) {
+  const key = query.trim().toLowerCase();
+  if (searchCache.has(key)) {
+    return searchCache.get(key);
+  }
   const res = await fetch(`/api/yt-search?q=${encodeURIComponent(query)}`);
   if (!res.ok) {
     throw new Error('Zero-key search unavailable.');
   }
   const data = await res.json();
-  return (data.tracks || []).map((t) => {
+  const tracks = (data.tracks || []).map((t) => {
     const { title, artist } = cleanYouTubeTitle(t.title, t.artist);
     return {
       ...t,
       title,
       artist,
+      // Use lightweight 120x90 thumbnail to save mobile data
+      cover: t.videoId ? getThumbnail(t.videoId, 'default') : t.cover,
     };
   });
+  searchCache.set(key, tracks);
+  return tracks;
 }
 
 // Zero-key YouTube playlist import (NO API key needed!)

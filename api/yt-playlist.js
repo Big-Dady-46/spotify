@@ -68,7 +68,7 @@ export default async function handler(req, res) {
         artist: channel,
         album: playlistTitle,
         duration,
-        cover: `https://i.ytimg.com/vi/${v.videoId}/mqdefault.jpg`,
+        cover: `https://i.ytimg.com/vi/${v.videoId}/default.jpg`,
         source: 'youtube',
         dateAdded: new Date().toISOString().slice(0, 10),
       });

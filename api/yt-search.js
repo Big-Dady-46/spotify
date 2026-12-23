@@ -213,7 +213,7 @@ export default async function handler(req, res) {
           duration: parseLengthText(lengthText),
           isLive,
           viewCount,
-          cover: `https://i.ytimg.com/vi/${v.videoId}/mqdefault.jpg`,
+          cover: `https://i.ytimg.com/vi/${v.videoId}/default.jpg`,
           source: 'youtube',
           dateAdded: new Date().toISOString().slice(0, 10),
         };
@@ -229,7 +229,7 @@ export default async function handler(req, res) {
     candidates.sort((a, b) => b.score - a.score);
     const tracks = candidates.slice(0, 16).map((c) => c.track);
 
-    res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
+    res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=1200');
     return res.status(200).json({ tracks });
   } catch (err) {
     return res.status(500).json({ error: err.message || 'Search failed', tracks: [] });

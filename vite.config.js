@@ -224,7 +224,7 @@ function attachZeroKeyMiddleware(server) {
                 duration: parseLengthText(lengthText),
                 isLive,
                 viewCount,
-                cover: `https://i.ytimg.com/vi/${v.videoId}/mqdefault.jpg`,
+                cover: `https://i.ytimg.com/vi/${v.videoId}/default.jpg`,
                 source: 'youtube',
                 dateAdded: new Date().toISOString().slice(0, 10),
               };
@@ -308,7 +308,7 @@ function attachZeroKeyMiddleware(server) {
               artist: channel,
               album: playlistTitle,
               duration,
-              cover: `https://i.ytimg.com/vi/${v.videoId}/mqdefault.jpg`,
+              cover: `https://i.ytimg.com/vi/${v.videoId}/default.jpg`,
               source: 'youtube',
               dateAdded: new Date().toISOString().slice(0, 10),
             });
