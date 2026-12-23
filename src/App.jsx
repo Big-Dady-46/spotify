@@ -228,8 +228,9 @@ export default function App() {
   // Register track into map helper
   const upsertTrack = useCallback((track) => {
     if (!track?.id) return track;
-    setTracksMap((prev) => (prev[track.id] ? prev : { ...prev, [track.id]: track }));
-    return track;
+    const normalized = track.source ? track : { ...track, source: 'youtube' };
+    setTracksMap((prev) => (prev[normalized.id] ? prev : { ...prev, [normalized.id]: normalized }));
+    return normalized;
   }, []);
 
   // Initialize YouTube IFrame Player API AFTER user logs in (when #yt-hidden-player is mounted)
