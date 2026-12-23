@@ -16,6 +16,7 @@ function TrackRow({
   onAddToPlaylist,
   onRemove,
   removeLabel = 'Remove from playlist',
+  dataSaver = true,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
@@ -64,7 +65,25 @@ function TrackRow({
 
       {/* Cover + Title + Artist */}
       <div className="track-main">
-        <img className="track-thumb" src={track.cover} alt={track.title} loading="lazy" decoding="async" />
+        {dataSaver ? (
+          <div
+            className="track-thumb"
+            style={{
+              background: 'linear-gradient(135deg, #2b1d45, #181826)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#c084fc',
+              fontSize: 16,
+              fontWeight: 700,
+            }}
+            aria-hidden="true"
+          >
+            ♪
+          </div>
+        ) : (
+          <img className="track-thumb" src={track.cover} alt={track.title} loading="lazy" decoding="async" />
+        )}
         <div className="track-text">
           <div className={`track-name ${isCurrent ? 'playing' : ''}`}>
             {track.title}{' '}

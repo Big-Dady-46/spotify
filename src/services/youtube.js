@@ -148,9 +148,9 @@ export async function fetchVideoOEmbed(videoId) {
   };
 }
 
-// Persistent device search cache (localStorage, max 25 queries) — saves data & loads instantly even after browser restart!
+// Persistent device search cache (localStorage, max 40 queries) — saves data & loads instantly even after browser restart!
 const SEARCH_CACHE_KEY = 'hanzie_search_cache_v2';
-const MAX_CACHED_QUERIES = 25;
+const MAX_CACHED_QUERIES = 40;
 
 function loadSearchCache() {
   try {

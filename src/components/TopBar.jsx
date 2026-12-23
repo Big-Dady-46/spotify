@@ -31,6 +31,8 @@ function TopBar({
   onResetApp,
   user,
   onLogout,
+  dataSaver,
+  onToggleDataSaver,
   searchInputRef,
 }) {
   const [profileOpen, setProfileOpen] = useState(false);
@@ -178,6 +180,23 @@ function TopBar({
                 </div>
               </div>
             )}
+            <button
+              className="dropdown-item"
+              onClick={() => {
+                setProfileOpen(false);
+                onToggleDataSaver();
+              }}
+            >
+              <span
+                style={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: '50%',
+                  background: dataSaver ? '#a855f7' : '#6a6a6a',
+                }}
+              />
+              Data Saver: {dataSaver ? 'ON' : 'OFF'}
+            </button>
             <button
               className="dropdown-item"
               onClick={() => {

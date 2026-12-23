@@ -227,9 +227,10 @@ export default async function handler(req, res) {
     }
 
     candidates.sort((a, b) => b.score - a.score);
-    const tracks = candidates.slice(0, 16).map((c) => c.track);
+    // Low-data: return top 10 clean official tracks (smaller JSON payload & fewer images)
+    const tracks = candidates.slice(0, 10).map((c) => c.track);
 
-    res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=1200');
+    res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=86400');
     return res.status(200).json({ tracks });
   } catch (err) {
     return res.status(500).json({ error: err.message || 'Search failed', tracks: [] });

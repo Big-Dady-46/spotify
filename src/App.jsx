@@ -114,6 +114,14 @@ export default function App() {
   const [showRightPanel, setShowRightPanel] = useState(true);
   const [rightTab, setRightTab] = useState('now'); // now | queue
   const [showVideoPopup, setShowVideoPopup] = useState(false);
+  const [dataSaver, setDataSaver] = useState(() => {
+    try {
+      const saved = localStorage.getItem('hanzie_data_saver');
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
   const [homeFilter, setHomeFilter] = useState('all'); // all | music | live
   const [ambientColor, setAmbientColor] = useState('#3b1f5e');
   const [toastMsg, setToastMsg] = useState('');
@@ -233,12 +241,20 @@ export default function App() {
     return normalized;
   }, []);
 
-  // Initialize YouTube IFrame Player API AFTER user logs in (when #yt-hidden-player is mounted)
+  // Persist Data Saver preference
   useEffect(() => {
-    if (!user) return;
-    let cancelled = false;
+    try {
+      localStorage.setItem('hanzie_data_saver', String(dataSaver));
+    } catch {
+      // ignore
+    }
+  }, [dataSaver]);
+
+  // Lazy-init YouTube IFrame Player ONLY when user first plays a track (saves initial load data!)
+  const ensureYouTubePlayer = useCallback(() => {
+    if (ytPlayerRef.current || !user) return;
     loadYouTubeIframeAPI().then((YT) => {
-      if (cancelled || ytPlayerRef.current) return;
+      if (ytPlayerRef.current) return;
       const hostEl = document.getElementById('yt-hidden-player');
       if (!hostEl) return;
 
@@ -257,14 +273,16 @@ export default function App() {
             ytReadyRef.current = true;
             ev.target.unMute?.();
             ev.target.setVolume(Math.round(volume * 100));
-            // Low-data audio mode: request smallest video quality when video popup is hidden
             if (!showVideoPopup) {
-              ev.target.setPlaybackQuality?.('small');
+              ev.target.setPlaybackQuality?.(dataSaver ? 'tiny' : 'small');
             }
             if (pendingVideoRef.current) {
               const vid = pendingVideoRef.current;
               pendingVideoRef.current = null;
-              ev.target.loadVideoById({ videoId: vid, suggestedQuality: showVideoPopup ? 'default' : 'small' });
+              ev.target.loadVideoById({
+                videoId: vid,
+                suggestedQuality: showVideoPopup ? 'default' : dataSaver ? 'tiny' : 'small',
+              });
               setIsPlaying(true);
             }
           },
@@ -273,7 +291,7 @@ export default function App() {
             if (state === YT.PlayerState.PLAYING) {
               setIsPlaying(true);
               if (!showVideoPopup) {
-                ev.target.setPlaybackQuality?.('small');
+                ev.target.setPlaybackQuality?.(dataSaver ? 'tiny' : 'small');
               }
               const d = ev.target.getDuration?.();
               if (d > 0) setDuration(Math.floor(d));
@@ -292,12 +310,7 @@ export default function App() {
         },
       });
     });
-
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user]);
+  }, [user, volume, showVideoPopup, dataSaver, showToast]);
 
   // Poll current playback time at 1s interval (matches MM:SS display & keeps UI buttery smooth)
   useEffect(() => {
@@ -359,12 +372,13 @@ export default function App() {
       if (nextQueue !== null) setQueue(nextQueue);
       if (track.color) setAmbientColor(track.color);
 
+      ensureYouTubePlayer();
       const p = ytPlayerRef.current;
       if (p && ytReadyRef.current) {
         if (!isMuted) p.unMute?.();
         p.loadVideoById({
           videoId: track.videoId,
-          suggestedQuality: showVideoPopup ? 'default' : 'small',
+          suggestedQuality: showVideoPopup ? 'default' : dataSaver ? 'tiny' : 'small',
         });
         setIsPlaying(true);
       } else {
@@ -372,7 +386,7 @@ export default function App() {
         setIsPlaying(true);
       }
     },
-    [currentTrack, isPlaying, upsertTrack]
+    [currentTrack, isPlaying, upsertTrack, ensureYouTubePlayer, isMuted, showVideoPopup, dataSaver]
   );
 
   const togglePlay = useCallback(() => {
@@ -642,7 +656,7 @@ export default function App() {
       setYtSearchError('');
       try {
         const items = apiKey
-          ? await searchYouTubeApi(q, apiKey, 12)
+          ? await searchYouTubeApi(q, apiKey, 10)
           : await searchYouTubeZeroKey(q);
         setYtResults(items);
       } catch (err) {
@@ -650,7 +664,7 @@ export default function App() {
       } finally {
         setYtSearching(false);
       }
-    }, 650);
+    }, 850);
 
     return () => clearTimeout(handle);
   }, [searchQuery, apiKey]);
@@ -849,6 +863,13 @@ export default function App() {
         onResetApp={handleResetApp}
         user={user}
         onLogout={handleLogout}
+        dataSaver={dataSaver}
+        onToggleDataSaver={() => {
+          setDataSaver((v) => {
+            showToast(!v ? 'Data Saver ON (minimal data)' : 'Data Saver OFF (thumbnails enabled)');
+            return !v;
+          });
+        }}
         searchInputRef={searchInputRef}
       />
 
